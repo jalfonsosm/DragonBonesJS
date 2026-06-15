@@ -529,7 +529,10 @@ namespace dragonBones {
                 this._valueCount = frameIntArray[frameIntOffset + BinaryOffset.DeformValueCount];
                 this._deformCount = frameIntArray[frameIntOffset + BinaryOffset.DeformCount];
                 this._deformOffset = frameIntArray[frameIntOffset + BinaryOffset.DeformValueOffset];
-                this._sameValueOffset = frameIntArray[frameIntOffset + BinaryOffset.DeformFloatOffset] + this._animationData.frameFloatOffset;
+                this._sameValueOffset = decodeDataOffset(
+                    frameIntArray[frameIntOffset + BinaryOffset.DeformFloatOffset],
+                    frameIntArray
+                ) + this._animationData.frameFloatOffset;
                 this._valueScale = this._armature.armatureData.scale;
                 this._valueArray = dragonBonesData.frameFloatArray;
                 this._rd.length = this._valueCount * 2;
@@ -672,11 +675,7 @@ namespace dragonBones {
                 const colorArray = dragonBonesData.colorArray;
                 const frameIntArray = dragonBonesData.frameIntArray;
                 const valueOffset = this._animationData.frameIntOffset + this._frameValueOffset + this._frameIndex;
-                let colorOffset = frameIntArray[valueOffset];
-
-                if (colorOffset < 0) {
-                    colorOffset += 65536; // Fixed out of bounds bug. 
-                }
+                let colorOffset = decodeDataOffset(frameIntArray[valueOffset], frameIntArray);
 
                 if (this._isTween) {
                     this._current[0] = colorArray[colorOffset++];
@@ -695,9 +694,7 @@ namespace dragonBones {
                         colorOffset = frameIntArray[valueOffset + 1];
                     }
 
-                    if (colorOffset < 0) {
-                        colorOffset += 65536; // Fixed out of bounds bug. 
-                    }
+                    colorOffset = decodeDataOffset(colorOffset, frameIntArray);
 
                     this._difference[0] = colorArray[colorOffset++] - this._current[0];
                     this._difference[1] = colorArray[colorOffset++] - this._current[1];
@@ -888,13 +885,11 @@ namespace dragonBones {
                 this._valueCount = frameIntArray[frameIntOffset + BinaryOffset.DeformValueCount];
                 this._deformCount = frameIntArray[frameIntOffset + BinaryOffset.DeformCount];
                 this._deformOffset = frameIntArray[frameIntOffset + BinaryOffset.DeformValueOffset];
-                this._sameValueOffset = frameIntArray[frameIntOffset + BinaryOffset.DeformFloatOffset];
-                
-                if (this._sameValueOffset < 0) {
-                    this._sameValueOffset += 65536; // Fixed out of bounds bug. 
-                }
-
-                this._sameValueOffset += this._animationData.frameFloatOffset
+                this._sameValueOffset = decodeDataOffset(
+                    frameIntArray[frameIntOffset + BinaryOffset.DeformFloatOffset],
+                    frameIntArray
+                );
+                this._sameValueOffset += this._animationData.frameFloatOffset;
 
                 this._valueScale = this._armature.armatureData.scale;
                 this._valueArray = dragonBonesData.frameFloatArray;

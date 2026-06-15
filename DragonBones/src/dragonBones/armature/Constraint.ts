@@ -285,7 +285,10 @@ namespace dragonBones {
 
             const pathOffset = verticesData.offset;
             const pathVertexCount = intArray[pathOffset + BinaryOffset.GeometryVertexCount];
-            const pathVertexOffset = intArray[pathOffset + BinaryOffset.GeometryFloatOffset];
+            const pathVertexOffset = decodeDataOffset(
+                intArray[pathOffset + BinaryOffset.GeometryFloatOffset],
+                intArray
+            );
 
             this._pathGlobalVertices.length = pathVertexCount * 2;
 
@@ -316,7 +319,10 @@ namespace dragonBones {
             const weightBoneCount = weightData.bones.length;
 
             const weightOffset = weightData.offset;
-            const floatOffset = intArray[weightOffset + BinaryOffset.WeigthFloatOffset];
+            const floatOffset = decodeDataOffset(
+                intArray[weightOffset + BinaryOffset.WeigthFloatOffset],
+                intArray
+            );
 
             let iV = floatOffset;
             let iB = weightOffset + BinaryOffset.WeigthBoneIndices + weightBoneCount;

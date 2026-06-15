@@ -22,6 +22,23 @@
  */
 namespace dragonBones {
     /**
+     * @internal
+     */
+    export type IntDataArray = Int16Array | Int32Array;
+    /**
+     * @internal
+     */
+    export type UintDataArray = Uint16Array | Uint32Array;
+    /**
+     * Decode offsets from legacy 16-bit dbbin data while leaving the wider
+     * in-memory arrays produced from JSON untouched.
+     * @internal
+     */
+    export function decodeDataOffset(value: number, array: IntDataArray): number {
+        return array instanceof Int16Array && value < 0 ? value + 65536 : value;
+    }
+
+    /**
      * - The DragonBones data.
      * A DragonBones data contains multiple armature data.
      * @see dragonBones.ArmatureData
@@ -112,7 +129,7 @@ namespace dragonBones {
         /**
          * @internal
          */
-        public intArray: Int16Array;
+        public intArray: IntDataArray;
         /**
          * @internal
          */
@@ -120,7 +137,7 @@ namespace dragonBones {
         /**
          * @internal
          */
-        public frameIntArray: Int16Array;
+        public frameIntArray: IntDataArray;
         /**
          * @internal
          */
@@ -128,11 +145,11 @@ namespace dragonBones {
         /**
          * @internal
          */
-        public frameArray: Int16Array;
+        public frameArray: IntDataArray;
         /**
          * @internal
          */
-        public timelineArray: Uint16Array;
+        public timelineArray: UintDataArray;
         /**
          * @internal
          */

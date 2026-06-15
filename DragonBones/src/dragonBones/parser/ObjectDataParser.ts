@@ -2213,43 +2213,22 @@ namespace dragonBones {
         }
 
         protected _modifyArray(): void {
-            // Align.
-            if ((this._intArray.length % Int16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._intArray.push(0);
-            }
-
-            if ((this._frameIntArray.length % Int16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._frameIntArray.push(0);
-            }
-
-            if ((this._frameArray.length % Int16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._frameArray.push(0);
-            }
-
-            if ((this._timelineArray.length % Uint16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._timelineArray.push(0);
-            }
-
-            if ((this._timelineArray.length % Int16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._colorArray.push(0);
-            }
-
-            const l1 = this._intArray.length * Int16Array.BYTES_PER_ELEMENT;
+            const l1 = this._intArray.length * Int32Array.BYTES_PER_ELEMENT;
             const l2 = this._floatArray.length * Float32Array.BYTES_PER_ELEMENT;
-            const l3 = this._frameIntArray.length * Int16Array.BYTES_PER_ELEMENT;
+            const l3 = this._frameIntArray.length * Int32Array.BYTES_PER_ELEMENT;
             const l4 = this._frameFloatArray.length * Float32Array.BYTES_PER_ELEMENT;
-            const l5 = this._frameArray.length * Int16Array.BYTES_PER_ELEMENT;
-            const l6 = this._timelineArray.length * Uint16Array.BYTES_PER_ELEMENT;
+            const l5 = this._frameArray.length * Int32Array.BYTES_PER_ELEMENT;
+            const l6 = this._timelineArray.length * Uint32Array.BYTES_PER_ELEMENT;
             const l7 = this._colorArray.length * Int16Array.BYTES_PER_ELEMENT;
             const lTotal = l1 + l2 + l3 + l4 + l5 + l6 + l7;
             //
             const binary = new ArrayBuffer(lTotal);
-            const intArray = new Int16Array(binary, 0, this._intArray.length);
+            const intArray = new Int32Array(binary, 0, this._intArray.length);
             const floatArray = new Float32Array(binary, l1, this._floatArray.length);
-            const frameIntArray = new Int16Array(binary, l1 + l2, this._frameIntArray.length);
+            const frameIntArray = new Int32Array(binary, l1 + l2, this._frameIntArray.length);
             const frameFloatArray = new Float32Array(binary, l1 + l2 + l3, this._frameFloatArray.length);
-            const frameArray = new Int16Array(binary, l1 + l2 + l3 + l4, this._frameArray.length);
-            const timelineArray = new Uint16Array(binary, l1 + l2 + l3 + l4 + l5, this._timelineArray.length);
+            const frameArray = new Int32Array(binary, l1 + l2 + l3 + l4, this._frameArray.length);
+            const timelineArray = new Uint32Array(binary, l1 + l2 + l3 + l4 + l5, this._timelineArray.length);
             const colorArray = new Int16Array(binary, l1 + l2 + l3 + l4 + l5 + l6, this._colorArray.length);
 
             for (let i = 0, l = this._intArray.length; i < l; ++i) {

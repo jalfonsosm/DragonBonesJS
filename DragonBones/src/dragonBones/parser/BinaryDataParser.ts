@@ -335,7 +335,7 @@ namespace dragonBones {
             let weightOffset = this._intArrayBuffer[geometry.offset + BinaryOffset.GeometryWeightOffset];
 
             if (weightOffset < -1) { // -1 is a special flag that there is no bones weight.
-                weightOffset += 65536; // Fixed out of bounds bug. 
+                weightOffset = decodeDataOffset(weightOffset, this._intArrayBuffer);
             }
 
             if (weightOffset >= 0) {

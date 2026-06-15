@@ -1320,6 +1320,15 @@ var dragonBones;
  */
 (function (dragonBones) {
     /**
+     * Decode offsets from legacy 16-bit dbbin data while leaving the wider
+     * in-memory arrays produced from JSON untouched.
+     * @internal
+     */
+    function decodeDataOffset(value, array) {
+        return array instanceof Int16Array && value < 0 ? value + 65536 : value;
+    }
+    dragonBones.decodeDataOffset = decodeDataOffset;
+    /**
      * - The DragonBones data.
      * A DragonBones data contains multiple armature data.
      * @see dragonBones.ArmatureData
@@ -5238,7 +5247,7 @@ var dragonBones;
             const intArray = data.intArray;
             const floatArray = data.floatArray;
             const vertexCount = intArray[geometry.offset + 0 /* BinaryOffset.GeometryVertexCount */];
-            const verticesOffset = intArray[geometry.offset + 2 /* BinaryOffset.GeometryFloatOffset */];
+            const verticesOffset = dragonBones.decodeDataOffset(intArray[geometry.offset + 2 /* BinaryOffset.GeometryFloatOffset */], intArray);
             const vertices = this._vertices;
             const animationVertices = this._deformVertices;
             if (this._parent !== null) {
@@ -6974,7 +6983,7 @@ var dragonBones;
             const floatArray = dragonBonesData.floatArray;
             const pathOffset = verticesData.offset;
             const pathVertexCount = intArray[pathOffset + 0 /* BinaryOffset.GeometryVertexCount */];
-            const pathVertexOffset = intArray[pathOffset + 2 /* BinaryOffset.GeometryFloatOffset */];
+            const pathVertexOffset = dragonBones.decodeDataOffset(intArray[pathOffset + 2 /* BinaryOffset.GeometryFloatOffset */], intArray);
             this._pathGlobalVertices.length = pathVertexCount * 2;
             const weightData = verticesData.weight;
             //没有骨骼约束我,那节点只受自己的Bone控制
@@ -6997,7 +7006,7 @@ var dragonBones;
             const bones = this._pathSlot._geometryBones;
             const weightBoneCount = weightData.bones.length;
             const weightOffset = weightData.offset;
-            const floatOffset = intArray[weightOffset + 1 /* BinaryOffset.WeigthFloatOffset */];
+            const floatOffset = dragonBones.decodeDataOffset(intArray[weightOffset + 1 /* BinaryOffset.WeigthFloatOffset */], intArray);
             let iV = floatOffset;
             let iB = weightOffset + 2 /* BinaryOffset.WeigthBoneIndices */ + weightBoneCount;
             for (let i = 0, iW = 0; i < pathVertexCount; i++) {
@@ -8951,10 +8960,7 @@ var dragonBones;
                                         const timelineArray = dragonBonesData.timelineArray;
                                         const frameIntOffset = this._animationData.frameIntOffset + timelineArray[timelineData.offset + 3 /* BinaryOffset.TimelineFrameValueCount */];
                                         const frameIntArray = dragonBonesData.frameIntArray;
-                                        let geometryOffset = frameIntArray[frameIntOffset + 0 /* BinaryOffset.DeformVertexOffset */];
-                                        if (geometryOffset < 0) {
-                                            geometryOffset += 65536; // Fixed out of bounds bug. 
-                                        }
+                                        const geometryOffset = dragonBones.decodeDataOffset(frameIntArray[frameIntOffset + 0 /* BinaryOffset.DeformVertexOffset */], frameIntArray);
                                         for (let i = 0, l = slot.displayFrameCount; i < l; ++i) {
                                             const displayFrame = slot.getDisplayFrameAt(i);
                                             const geometryData = displayFrame.getGeometryData();
@@ -10821,7 +10827,7 @@ var dragonBones;
                 this._valueCount = frameIntArray[frameIntOffset + 2 /* BinaryOffset.DeformValueCount */];
                 this._deformCount = frameIntArray[frameIntOffset + 1 /* BinaryOffset.DeformCount */];
                 this._deformOffset = frameIntArray[frameIntOffset + 3 /* BinaryOffset.DeformValueOffset */];
-                this._sameValueOffset = frameIntArray[frameIntOffset + 4 /* BinaryOffset.DeformFloatOffset */] + this._animationData.frameFloatOffset;
+                this._sameValueOffset = dragonBones.decodeDataOffset(frameIntArray[frameIntOffset + 4 /* BinaryOffset.DeformFloatOffset */], frameIntArray) + this._animationData.frameFloatOffset;
                 this._valueScale = this._armature.armatureData.scale;
                 this._valueArray = dragonBonesData.frameFloatArray;
                 this._rd.length = this._valueCount * 2;
@@ -10951,10 +10957,7 @@ var dragonBones;
                 const colorArray = dragonBonesData.colorArray;
                 const frameIntArray = dragonBonesData.frameIntArray;
                 const valueOffset = this._animationData.frameIntOffset + this._frameValueOffset + this._frameIndex;
-                let colorOffset = frameIntArray[valueOffset];
-                if (colorOffset < 0) {
-                    colorOffset += 65536; // Fixed out of bounds bug. 
-                }
+                let colorOffset = dragonBones.decodeDataOffset(frameIntArray[valueOffset], frameIntArray);
                 if (this._isTween) {
                     this._current[0] = colorArray[colorOffset++];
                     this._current[1] = colorArray[colorOffset++];
@@ -10970,9 +10973,7 @@ var dragonBones;
                     else {
                         colorOffset = frameIntArray[valueOffset + 1];
                     }
-                    if (colorOffset < 0) {
-                        colorOffset += 65536; // Fixed out of bounds bug. 
-                    }
+                    colorOffset = dragonBones.decodeDataOffset(colorOffset, frameIntArray);
                     this._difference[0] = colorArray[colorOffset++] - this._current[0];
                     this._difference[1] = colorArray[colorOffset++] - this._current[1];
                     this._difference[2] = colorArray[colorOffset++] - this._current[2];
@@ -11135,10 +11136,7 @@ var dragonBones;
                 this._valueCount = frameIntArray[frameIntOffset + 2 /* BinaryOffset.DeformValueCount */];
                 this._deformCount = frameIntArray[frameIntOffset + 1 /* BinaryOffset.DeformCount */];
                 this._deformOffset = frameIntArray[frameIntOffset + 3 /* BinaryOffset.DeformValueOffset */];
-                this._sameValueOffset = frameIntArray[frameIntOffset + 4 /* BinaryOffset.DeformFloatOffset */];
-                if (this._sameValueOffset < 0) {
-                    this._sameValueOffset += 65536; // Fixed out of bounds bug. 
-                }
+                this._sameValueOffset = dragonBones.decodeDataOffset(frameIntArray[frameIntOffset + 4 /* BinaryOffset.DeformFloatOffset */], frameIntArray);
                 this._sameValueOffset += this._animationData.frameFloatOffset;
                 this._valueScale = this._armature.armatureData.scale;
                 this._valueArray = dragonBonesData.frameFloatArray;
@@ -13626,38 +13624,22 @@ var dragonBones;
             this._colorArray.length = 0;
         }
         _modifyArray() {
-            // Align.
-            if ((this._intArray.length % Int16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._intArray.push(0);
-            }
-            if ((this._frameIntArray.length % Int16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._frameIntArray.push(0);
-            }
-            if ((this._frameArray.length % Int16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._frameArray.push(0);
-            }
-            if ((this._timelineArray.length % Uint16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._timelineArray.push(0);
-            }
-            if ((this._timelineArray.length % Int16Array.BYTES_PER_ELEMENT) !== 0) {
-                this._colorArray.push(0);
-            }
-            const l1 = this._intArray.length * Int16Array.BYTES_PER_ELEMENT;
+            const l1 = this._intArray.length * Int32Array.BYTES_PER_ELEMENT;
             const l2 = this._floatArray.length * Float32Array.BYTES_PER_ELEMENT;
-            const l3 = this._frameIntArray.length * Int16Array.BYTES_PER_ELEMENT;
+            const l3 = this._frameIntArray.length * Int32Array.BYTES_PER_ELEMENT;
             const l4 = this._frameFloatArray.length * Float32Array.BYTES_PER_ELEMENT;
-            const l5 = this._frameArray.length * Int16Array.BYTES_PER_ELEMENT;
-            const l6 = this._timelineArray.length * Uint16Array.BYTES_PER_ELEMENT;
+            const l5 = this._frameArray.length * Int32Array.BYTES_PER_ELEMENT;
+            const l6 = this._timelineArray.length * Uint32Array.BYTES_PER_ELEMENT;
             const l7 = this._colorArray.length * Int16Array.BYTES_PER_ELEMENT;
             const lTotal = l1 + l2 + l3 + l4 + l5 + l6 + l7;
             //
             const binary = new ArrayBuffer(lTotal);
-            const intArray = new Int16Array(binary, 0, this._intArray.length);
+            const intArray = new Int32Array(binary, 0, this._intArray.length);
             const floatArray = new Float32Array(binary, l1, this._floatArray.length);
-            const frameIntArray = new Int16Array(binary, l1 + l2, this._frameIntArray.length);
+            const frameIntArray = new Int32Array(binary, l1 + l2, this._frameIntArray.length);
             const frameFloatArray = new Float32Array(binary, l1 + l2 + l3, this._frameFloatArray.length);
-            const frameArray = new Int16Array(binary, l1 + l2 + l3 + l4, this._frameArray.length);
-            const timelineArray = new Uint16Array(binary, l1 + l2 + l3 + l4 + l5, this._timelineArray.length);
+            const frameArray = new Int32Array(binary, l1 + l2 + l3 + l4, this._frameArray.length);
+            const timelineArray = new Uint32Array(binary, l1 + l2 + l3 + l4 + l5, this._timelineArray.length);
             const colorArray = new Int16Array(binary, l1 + l2 + l3 + l4 + l5 + l6, this._colorArray.length);
             for (let i = 0, l = this._intArray.length; i < l; ++i) {
                 intArray[i] = this._intArray[i];
@@ -14115,7 +14097,7 @@ var dragonBones;
             geometry.data = this._data;
             let weightOffset = this._intArrayBuffer[geometry.offset + 3 /* BinaryOffset.GeometryWeightOffset */];
             if (weightOffset < -1) { // -1 is a special flag that there is no bones weight.
-                weightOffset += 65536; // Fixed out of bounds bug. 
+                weightOffset = dragonBones.decodeDataOffset(weightOffset, this._intArrayBuffer);
             }
             if (weightOffset >= 0) {
                 const weight = dragonBones.BaseObject.borrowObject(dragonBones.WeightData);
@@ -15349,7 +15331,7 @@ var dragonBones;
     /**
      * @inheritDoc
      */
-    class PixiArmatureDisplay extends PIXI.Sprite {
+    class PixiArmatureDisplay extends PIXI.Container {
         constructor() {
             super(...arguments);
             /**
@@ -15387,7 +15369,7 @@ var dragonBones;
                 this._debugDraw = drawed;
                 if (this._debugDraw) {
                     if (this._debugDrawer === null) {
-                        this._debugDrawer = new PIXI.Sprite(PIXI.Texture.EMPTY);
+                        this._debugDrawer = new PIXI.Container();
                         const boneDrawer = new PIXI.Graphics();
                         this._debugDrawer.addChild(boneDrawer);
                     }
@@ -15417,7 +15399,7 @@ var dragonBones;
                             let child = this._debugDrawer.getChildByName(slot.name);
                             if (!child) {
                                 child = new PIXI.Graphics();
-                                child.name = slot.name;
+                                child.label = slot.name;
                                 this._debugDrawer.addChild(child);
                             }
                             child.clear();
@@ -15447,6 +15429,7 @@ var dragonBones;
                             }
                             child.stroke({ width: 2.0, color: 0xFF00FF, alpha: 0.7 });
                             child.fill({ color: 0xFF00FF, alpha: 0.3 });
+                            slot.invalidUpdate();
                             slot.updateTransformAndMatrix();
                             slot.updateGlobalTransform();
                             const transform = slot.global;
@@ -15706,10 +15689,7 @@ var dragonBones;
                         const floatArray = data.floatArray;
                         const vertexCount = intArray[this._geometryData.offset + 0 /* BinaryOffset.GeometryVertexCount */];
                         const triangleCount = intArray[this._geometryData.offset + 1 /* BinaryOffset.GeometryTriangleCount */];
-                        let vertexOffset = intArray[this._geometryData.offset + 2 /* BinaryOffset.GeometryFloatOffset */];
-                        if (vertexOffset < 0) {
-                            vertexOffset += 65536; // Fixed out of bouds bug.
-                        }
+                        const vertexOffset = dragonBones.decodeDataOffset(intArray[this._geometryData.offset + 2 /* BinaryOffset.GeometryFloatOffset */], intArray);
                         const uvOffset = vertexOffset + vertexCount * 2;
                         const scale = this._armature._armatureData.scale;
                         const meshDisplay = this._renderDisplay;
@@ -15783,10 +15763,7 @@ var dragonBones;
                 const intArray = data.intArray;
                 const floatArray = data.floatArray;
                 const vertexCount = intArray[geometryData.offset + 0 /* BinaryOffset.GeometryVertexCount */];
-                let weightFloatOffset = intArray[weightData.offset + 1 /* BinaryOffset.WeigthFloatOffset */];
-                if (weightFloatOffset < 0) {
-                    weightFloatOffset += 65536; // Fixed out of bouds bug.
-                }
+                const weightFloatOffset = dragonBones.decodeDataOffset(intArray[weightData.offset + 1 /* BinaryOffset.WeigthFloatOffset */], intArray);
                 for (let i = 0, iD = 0, iB = weightData.offset + 2 /* BinaryOffset.WeigthBoneIndices */ + bones.length, iV = weightFloatOffset, iF = 0; i < vertexCount; ++i) {
                     const boneCount = intArray[iB++];
                     let xG = 0.0, yG = 0.0;
@@ -15816,10 +15793,7 @@ var dragonBones;
                 const intArray = data.intArray;
                 const floatArray = data.floatArray;
                 const vertexCount = intArray[geometryData.offset + 0 /* BinaryOffset.GeometryVertexCount */];
-                let vertexOffset = intArray[geometryData.offset + 2 /* BinaryOffset.GeometryFloatOffset */];
-                if (vertexOffset < 0) {
-                    vertexOffset += 65536; // Fixed out of bouds bug.
-                }
+                const vertexOffset = dragonBones.decodeDataOffset(intArray[geometryData.offset + 2 /* BinaryOffset.GeometryFloatOffset */], intArray);
                 for (let i = 0, l = vertexCount * 2; i < l; i += 2) {
                     let x = floatArray[vertexOffset + i] * scale;
                     let y = floatArray[vertexOffset + i + 1] * scale;

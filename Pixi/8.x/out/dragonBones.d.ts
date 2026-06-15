@@ -6336,7 +6336,7 @@ declare namespace dragonBones {
     /**
      * @inheritDoc
      */
-    class PixiArmatureDisplay extends PIXI.Sprite implements IArmatureProxy {
+    class PixiArmatureDisplay extends PIXI.Container implements IArmatureProxy {
         /**
          * @private
          */

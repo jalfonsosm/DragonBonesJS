@@ -182,7 +182,7 @@ namespace dragonBones {
         /**
          * @internal
          */
-        public _sortZOrder(slotIndices: Array<number> | Int16Array | null, offset: number): void {
+        public _sortZOrder(slotIndices: Array<number> | IntDataArray | null, offset: number): void {
             const slotDatas = this._armatureData.sortedSlots;
             const isOriginal = slotIndices === null;
 
