@@ -186,11 +186,10 @@ namespace dragonBones {
                         const floatArray = data.floatArray;
                         const vertexCount = intArray[this._geometryData.offset + BinaryOffset.GeometryVertexCount];
                         const triangleCount = intArray[this._geometryData.offset + BinaryOffset.GeometryTriangleCount];
-                        let vertexOffset = intArray[this._geometryData.offset + BinaryOffset.GeometryFloatOffset];
-
-                        if (vertexOffset < 0) {
-                            vertexOffset += 65536; // Fixed out of bouds bug.
-                        }
+                        const vertexOffset = decodeDataOffset(
+                            intArray[this._geometryData.offset + BinaryOffset.GeometryFloatOffset],
+                            intArray
+                        );
 
                         const uvOffset = vertexOffset + vertexCount * 2;
                         const scale = this._armature._armatureData.scale;
@@ -277,11 +276,10 @@ namespace dragonBones {
                 const intArray = data.intArray;
                 const floatArray = data.floatArray;
                 const vertexCount = intArray[geometryData.offset + BinaryOffset.GeometryVertexCount];
-                let weightFloatOffset = intArray[weightData.offset + BinaryOffset.WeigthFloatOffset];
-
-                if (weightFloatOffset < 0) {
-                    weightFloatOffset += 65536; // Fixed out of bouds bug.
-                }
+                const weightFloatOffset = decodeDataOffset(
+                    intArray[weightData.offset + BinaryOffset.WeigthFloatOffset],
+                    intArray
+                );
 
                 for (
                     let i = 0, iD = 0, iB = weightData.offset + BinaryOffset.WeigthBoneIndices + bones.length, iV = weightFloatOffset, iF = 0;
@@ -321,11 +319,10 @@ namespace dragonBones {
                 const intArray = data.intArray;
                 const floatArray = data.floatArray;
                 const vertexCount = intArray[geometryData.offset + BinaryOffset.GeometryVertexCount];
-                let vertexOffset = intArray[geometryData.offset + BinaryOffset.GeometryFloatOffset];
-
-                if (vertexOffset < 0) {
-                    vertexOffset += 65536; // Fixed out of bouds bug.
-                }
+                const vertexOffset = decodeDataOffset(
+                    intArray[geometryData.offset + BinaryOffset.GeometryFloatOffset],
+                    intArray
+                );
 
                 for (let i = 0, l = vertexCount * 2; i < l; i += 2) {
                     let x = floatArray[vertexOffset + i] * scale;

@@ -93,7 +93,10 @@ namespace dragonBones {
             const intArray = data.intArray;
             const floatArray = data.floatArray;
             const vertexCount = intArray[geometry.offset + BinaryOffset.GeometryVertexCount];
-            const verticesOffset = intArray[geometry.offset + BinaryOffset.GeometryFloatOffset];
+            const verticesOffset = decodeDataOffset(
+                intArray[geometry.offset + BinaryOffset.GeometryFloatOffset],
+                intArray
+            );
             const vertices = this._vertices;
             const animationVertices = this._deformVertices;
 

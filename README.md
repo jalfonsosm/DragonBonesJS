@@ -1,5 +1,26 @@
 # DragonBones JavaScript / TypeScript Runtime
 [中文 README](./README-zh_CN.md)
+
+## FlatRig 32-bit data-array fork
+
+This fork removes the 65,535-entry offset ceiling from JSON-loaded data. The
+object parser stores geometry, frame, and timeline data in 32-bit typed arrays,
+while the binary parser keeps reading the original 16-bit `.dbbin` layout for
+backward compatibility.
+
+The Pixi 8 runtime still uses 16-bit GPU indices per mesh, so an individual mesh
+must remain below 65,536 vertices. Geometry shared across multiple meshes is no
+longer limited to that size.
+
+Build and run the regression test with:
+
+```sh
+cd Pixi/8.x
+npm install
+npm run build
+npm test
+```
+
 ## [DragonBones common library](./DragonBones/)
 ## Highly suggest use [LoongBones](http://www.loongbones.app/) to create animation.
 

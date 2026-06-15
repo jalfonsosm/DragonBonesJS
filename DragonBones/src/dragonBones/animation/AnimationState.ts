@@ -566,11 +566,10 @@ namespace dragonBones {
 
                                         const frameIntOffset = this._animationData.frameIntOffset + timelineArray[timelineData.offset + BinaryOffset.TimelineFrameValueCount];
                                         const frameIntArray = dragonBonesData.frameIntArray;
-                                        let geometryOffset = frameIntArray[frameIntOffset + BinaryOffset.DeformVertexOffset];
-
-                                        if (geometryOffset < 0) {
-                                            geometryOffset += 65536; // Fixed out of bounds bug. 
-                                        }
+                                        const geometryOffset = decodeDataOffset(
+                                            frameIntArray[frameIntOffset + BinaryOffset.DeformVertexOffset],
+                                            frameIntArray
+                                        );
 
                                         for (let i = 0, l = slot.displayFrameCount; i < l; ++i) {
                                             const displayFrame = slot.getDisplayFrameAt(i);

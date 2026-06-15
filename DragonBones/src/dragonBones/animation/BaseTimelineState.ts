@@ -51,9 +51,9 @@ namespace dragonBones {
         protected _armature: Armature;
         protected _animationState: AnimationState;
         protected _actionTimeline: TimelineState;
-        protected _timelineArray: Array<number> | Uint16Array;
-        protected _frameArray: Array<number> | Int16Array;
-        protected _valueArray: Array<number> | Int16Array | Float32Array;
+        protected _timelineArray: Array<number> | UintDataArray;
+        protected _frameArray: Array<number> | IntDataArray;
+        protected _valueArray: Array<number> | IntDataArray | Float32Array;
         protected _frameIndices: Array<number>;
 
         protected _onClear(): void {
@@ -250,7 +250,7 @@ namespace dragonBones {
             return (value - progress) * easing + progress;
         }
 
-        private static _getEasingCurveValue(progress: number, samples: Array<number> | Int16Array, count: number, offset: number): number {
+        private static _getEasingCurveValue(progress: number, samples: Array<number> | IntDataArray, count: number, offset: number): number {
             if (progress <= 0.0) {
                 return 0.0;
             }
