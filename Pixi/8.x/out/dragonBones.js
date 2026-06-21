@@ -15243,11 +15243,24 @@ var dragonBones;
             if (this._renderTexture !== null) {
                 for (let k in this.textures) {
                     const textureData = this.textures[k];
+                    const region = textureData.region;
+                    // `region` width/height are the atlas FOOTPRINT: the rectangle
+                    // exactly as the pixels sit in the page image. For a rotated
+                    // subtexture the footprint is the logical (unrotated) size with
+                    // width/height swapped. Pixi needs `frame` in footprint space so
+                    // the UVs sample the correct pixels, but `orig`/`trim` in LOGICAL
+                    // space so the sprite quad has the correct un-rotated dimensions.
+                    // Pixi does NOT auto-swap `orig` for a rotated texture, so the old
+                    // code (frame === orig) drew every rotated region at the wrong
+                    // aspect ratio (e.g. a 23x49 arm rendered as 49x23). For
+                    // non-rotated regions logical === footprint, so this is a no-op.
+                    const logicalWidth = textureData.rotated ? region.height : region.width;
+                    const logicalHeight = textureData.rotated ? region.width : region.height;
                     textureData.renderTexture = new PIXI.Texture({
                         source: this._renderTexture,
-                        frame: new PIXI.Rectangle(textureData.region.x, textureData.region.y, textureData.region.width, textureData.region.height),
-                        orig: new PIXI.Rectangle(textureData.region.x, textureData.region.y, textureData.region.width, textureData.region.height),
-                        trim: new PIXI.Rectangle(0, 0, textureData.region.width, textureData.region.height),
+                        frame: new PIXI.Rectangle(region.x, region.y, region.width, region.height),
+                        orig: new PIXI.Rectangle(region.x, region.y, logicalWidth, logicalHeight),
+                        trim: new PIXI.Rectangle(0, 0, logicalWidth, logicalHeight),
                         rotate: textureData.rotated ? 2 : 0
                     });
                 }
@@ -15856,7 +15869,10 @@ var dragonBones;
             }
         }
         _identityTransform() {
-            this._renderDisplay.updateTransform({ x: 0.0, y: 0.0, scaleX: 1.0, scaleY: 1.0, rotation: 0.0, skewX: 0.0, skewY: 0.0 });
+            this._renderDisplay.position.set(0.0, 0.0);
+            this._renderDisplay.scale.set(1.0, 1.0);
+            this._renderDisplay.rotation = 0.0;
+            this._renderDisplay.skew.set(0.0, 0.0);
         }
     }
     dragonBones.PixiSlot = PixiSlot;

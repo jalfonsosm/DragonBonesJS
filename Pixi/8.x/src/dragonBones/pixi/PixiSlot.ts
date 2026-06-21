@@ -398,9 +398,10 @@ namespace dragonBones {
         }
 
         protected _identityTransform(): void {
-            this._renderDisplay.updateTransform(
-                { x: 0.0, y: 0.0, scaleX: 1.0, scaleY: 1.0, rotation: 0.0, skewX: 0.0, skewY: 0.0 }       
-            );
+            this._renderDisplay.position.set(0.0, 0.0);
+            this._renderDisplay.scale.set(1.0, 1.0);
+            this._renderDisplay.rotation = 0.0;
+            this._renderDisplay.skew.set(0.0, 0.0);
         }
     }
 }
