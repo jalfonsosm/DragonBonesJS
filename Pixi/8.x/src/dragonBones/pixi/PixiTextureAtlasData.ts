@@ -83,7 +83,7 @@ namespace dragonBones {
                         frame: new PIXI.Rectangle(textureData.region.x, textureData.region.y, textureData.region.width, textureData.region.height),
                         orig: new PIXI.Rectangle(textureData.region.x, textureData.region.y, textureData.region.width, textureData.region.height),
                         trim: new PIXI.Rectangle(0, 0, textureData.region.width, textureData.region.height),
-                        rotate: textureData.rotated as any // .d.ts bug
+                        rotate: textureData.rotated ? 2 : 0
                     });
                 }
             }
