@@ -384,14 +384,10 @@ namespace dragonBones {
             if (this._renderDisplay === this._rawDisplay || this._renderDisplay === this._meshDisplay) {
                 const x = transform.x - (this.globalTransformMatrix.a * this._pivotX + this.globalTransformMatrix.c * this._pivotY);
                 const y = transform.y - (this.globalTransformMatrix.b * this._pivotX + this.globalTransformMatrix.d * this._pivotY);
-                this._renderDisplay.updateTransform({
-                    x, y,
-                    scaleX: transform.scaleX * this._textureScale, 
-                    scaleY: transform.scaleY * this._textureScale,
-                    rotation: transform.rotation,
-                    skewX: -transform.skew, 
-                    skewY: 0.0
-                });
+                this._renderDisplay.position.set(x, y);
+                this._renderDisplay.scale.set(transform.scaleX * this._textureScale, transform.scaleY * this._textureScale);
+                this._renderDisplay.rotation = transform.rotation;
+                this._renderDisplay.skew.set(-transform.skew, 0.0);
             }
             else {
                 this._renderDisplay.position.set(transform.x, transform.y);
