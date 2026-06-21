@@ -15719,8 +15719,16 @@ var dragonBones;
                             const u = floatArray[uvOffset + i];
                             const v = floatArray[uvOffset + i + 1];
                             if (currentTextureData.rotated) {
-                                uvs[i] = 1 - v;
-                                uvs[i + 1] = u;
+                                // Rotated atlas region. Pixi v8's MeshSimple maps geometry.uvs
+                                // through the texture's uvMatrix (which already encodes the
+                                // `rotate` flag) the OPPOSITE way the sprite path consumes
+                                // PIXI.Texture.uvs, so the classic `1-v,u` (90deg) rotation
+                                // used by older Pixi runtimes ends up a quarter-turn off here
+                                // and rotated meshes (head, feet, torso...) render flipped while
+                                // sprites of the same atlas are correct. A 180deg point flip of
+                                // the UVs reconciles the two paths.
+                                uvs[i] = 1.0 - u;
+                                uvs[i + 1] = 1.0 - v;
                             }
                             else {
                                 uvs[i] = u;
